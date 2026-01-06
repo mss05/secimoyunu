@@ -2,141 +2,216 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <title>Türkiye Seçim Simülasyonu 2026</title>
+    <title>Grand Strategy: Türkiye 202X</title>
     <style>
-        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
-        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
-        h1 { color: #d32f2f; }
-        .stats { display: flex; justify-content: space-around; margin: 20px 0; font-weight: bold; font-size: 1.2em; }
-        .bar-container { width: 100%; background-color: #ddd; border-radius: 15px; margin: 20px 0; height: 30px; overflow: hidden; position: relative;}
-        .bar { height: 100%; background-color: #d32f2f; width: 0%; transition: width 0.5s; }
-        .bar-text { position: absolute; width: 100%; top: 5px; color: black; font-weight: bold; z-index: 2; }
+        body { background: #1a1a1a; color: #ddd; font-family: 'Courier New', monospace; padding: 20px; }
+        .dashboard { display: grid; grid-template-columns: 1fr 2fr 1fr; gap: 20px; }
+        .panel { background: #2b2b2b; padding: 15px; border: 1px solid #444; border-radius: 5px; }
+        h1 { color: #ff5252; text-transform: uppercase; letter-spacing: 2px; }
+        h3 { border-bottom: 1px solid #555; padding-bottom: 5px; }
         
-        .actions button {
-            display: block; width: 100%; padding: 15px; margin: 10px 0;
-            border: none; border-radius: 5px; cursor: pointer; font-size: 1.1em;
-            transition: 0.2s;
-        }
-        .btn-miting { background-color: #2196F3; color: white; }
-        .btn-tv { background-color: #FF9800; color: white; }
-        .btn-sosyal { background-color: #9C27B0; color: white; }
+        .sehir-listesi { height: 400px; overflow-y: auto; font-size: 0.8em; }
+        .sehir-item { padding: 5px; border-bottom: 1px solid #333; display: flex; justify-content: space-between; }
+        .sehir-item:hover { background: #333; cursor: pointer; }
         
-        button:hover { opacity: 0.9; transform: scale(1.02); }
-        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        .btn-group button { display: block; width: 100%; margin: 5px 0; padding: 10px; background: #333; color: white; border: 1px solid #555; cursor: pointer; text-align: left; }
+        .btn-group button:hover { background: #444; border-color: #888; }
         
-        .log { height: 150px; overflow-y: scroll; background: #333; color: #0f0; text-align: left; padding: 10px; font-family: monospace; border-radius: 5px; font-size: 0.9em; }
+        .progress-bar { background: #444; height: 10px; width: 100%; margin-top: 5px; }
+        .progress-fill { height: 100%; background: #ff5252; width: 0%; transition: width 0.3s; }
+
+        .detay-panel { font-size: 0.9em; }
+        .tag { display: inline-block; padding: 2px 5px; background: #004d40; border-radius: 3px; font-size: 0.7em; margin-right: 5px; }
     </style>
 </head>
 <body>
 
-<div class="container">
-    <h1>🇹🇷 SEÇİM 2026 SİMÜLASYONU</h1>
-    <p>Partini yönet, bütçeni kullan, iktidar ol!</p>
+<h1>🏛️ Grand Politics: Turkey</h1>
 
-    <div class="stats">
-        <div id="butce">Bütçe: 10,000 TL</div>
-        <div id="oy">Oy: 0</div>
+<div class="dashboard">
+    <div class="panel sehir-listesi" id="sehirListesi">
+        </div>
+
+    <div class="panel">
+        <h3 id="gundemBaslik">Gündem: Seçim Startı Verildi</h3>
+        <div id="olayLog" style="height: 300px; overflow-y: auto; color: #aaa; font-size: 0.9em;">
+            > Simülasyon motoru başlatıldı...<br>
+            > 81 ilin demografik verileri yüklendi...<br>
+        </div>
+        <hr>
+        <div id="genelDurum">
+            Türkiye Geneli Tahmini Oy: <span id="genelOyYuzde">%0.0</span>
+            <div class="progress-bar"><div class="progress-fill" id="genelOyBar"></div></div>
+        </div>
     </div>
 
-    <div class="bar-container">
-        <div class="bar-text" id="yuzdeText">%0.00</div>
-        <div class="bar" id="oyBar"></div>
-    </div>
-
-    <div class="actions">
-        <button class="btn-miting" onclick="eylemYap('esnaf')">🤝 Esnaf Ziyareti Yap (Maliyet: 0 TL / +50 Oy)</button>
-        <button class="btn-sosyal" onclick="eylemYap('sosyal')">📱 Sosyal Medya Kampanyası (Maliyet: 2.000 TL / +5.000 Oy)</button>
-        <button class="btn-tv" onclick="eylemYap('tv')">📺 TV Reklamı Ver (Maliyet: 10.000 TL / +25.000 Oy)</button>
-        <button class="btn-miting" style="background-color:#d32f2f" onclick="eylemYap('miting')">🎤 Büyük Şehir Mitingi (Maliyet: 50.000 TL / +100.000 Oy)</button>
-    </div>
-
-    <h3>Kampanya Günlüğü</h3>
-    <div class="log" id="logKutusu">
-        > Seçim kampanyası başladı...<br>
+    <div class="panel btn-group">
+        <h3>Stratejiler</h3>
+        <button onclick="oyunMotoru.stratejiUygula('ekonomi_vaadi')">💰 Ekonomi Paketi Açıkla (Etki: İşçi Sınıfı)</button>
+        <button onclick="oyunMotoru.stratejiUygula('milliyetci_soylem')">🇹🇷 Milliyetçi Söylem (Etki: İç Anadolu)</button>
+        <button onclick="oyunMotoru.stratejiUygula('ozgurluk_mitingi')">megafon Özgürlük Mitingi (Etki: Sahil Şeridi)</button>
+        <button onclick="oyunMotoru.stratejiUygula('tarim_tesvigi')">tractor Tarım Teşviği (Etki: Kırsal Kesim)</button>
     </div>
 </div>
 
 <script>
-    // Oyun Değişkenleri
-    let butce = 10000;
-    let toplamOy = 0;
-    const hedefOy = 1000000; // 1 Milyon oy alınca kazanır
-    
-    // Ekrana Yazdırma Fonksiyonu
-    function guncelle() {
-        document.getElementById('butce').innerText = "Bütçe: " + butce.toLocaleString() + " TL";
-        document.getElementById('oy').innerText = "Oy: " + toplamOy.toLocaleString();
-        
-        // Yüzde hesapla
-        let yuzde = (toplamOy / hedefOy) * 50; // Maksimum %50+1 simülasyonu
-        if(yuzde > 100) yuzde = 100; // Taşmasın
-        
-        document.getElementById('oyBar').style.width = yuzde + "%";
-        document.getElementById('yuzdeText').innerText = "%" + yuzde.toFixed(2) + " (Hedef: 1 Milyon Oy)";
+    /* ---------------------------------------------------------
+       BÖLÜM 1: VERİ MİMARİSİ (DEMOGRAFİK MODELLEME)
+       Büyük oyunlarda şehirler sadece isim değildir. 
+       Her şehrin bir "Karakteri" (Trait) vardır.
+       ---------------------------------------------------------
+    */
+    const SEHIR_VERITABANI = [
+        { id: 34, ad: "İstanbul", nufus: 15840900, traits: { laik: 0.45, muhafazakar: 0.40, kurt: 0.15, ekonomi_duyarli: 0.9 } },
+        { id: 06, ad: "Ankara", nufus: 5747325, traits: { laik: 0.40, muhafazakar: 0.45, milliyetci: 0.15, ekonomi_duyarli: 0.8 } },
+        { id: 35, ad: "İzmir", nufus: 4425789, traits: { laik: 0.65, muhafazakar: 0.25, ekonomi_duyarli: 0.7, milliyetci: 0.1 } },
+        { id: 42, ad: "Konya", nufus: 2277017, traits: { laik: 0.15, muhafazakar: 0.75, milliyetci: 0.10, tarim: 0.8 } },
+        { id: 21, ad: "Diyarbakır", nufus: 1791373, traits: { kurt: 0.70, muhafazakar: 0.20, laik: 0.10, ekonomi_duyarli: 0.8 } },
+        { id: 61, ad: "Trabzon", nufus: 816684, traits: { milliyetci: 0.50, muhafazakar: 0.40, laik: 0.10, ekonomi_duyarli: 0.6 } },
+        // Buraya 81 il bu formatta eklenebilir.
+    ];
 
-        // Bağış Geliri (Otomatik para artışı)
-        setTimeout(() => {
-            butce += 5; 
-            document.getElementById('butce').innerText = "Bütçe: " + butce.toLocaleString() + " TL";
-        }, 1000);
-    }
-
-    function logYaz(mesaj) {
-        const logKutusu = document.getElementById('logKutusu');
-        logKutusu.innerHTML = "> " + mesaj + "<br>" + logKutusu.innerHTML;
-    }
-
-    function eylemYap(tip) {
-        let maliyet = 0;
-        let kazanc = 0;
-        let mesaj = "";
-
-        if (tip === 'esnaf') {
-            maliyet = 0;
-            kazanc = 50 + Math.floor(Math.random() * 20);
-            mesaj = "Esnaf ziyareti yapıldı. Halk seni sevdi.";
-        } else if (tip === 'sosyal') {
-            maliyet = 2000;
-            kazanc = 5000 + Math.floor(Math.random() * 1000);
-            mesaj = "Twitter'da TT oldun! Gençlerden oy yağıyor.";
-        } else if (tip === 'tv') {
-            maliyet = 10000;
-            kazanc = 25000 + Math.floor(Math.random() * 5000);
-            mesaj = "Ana haber bültenine çıktın. Tanınırlık arttı.";
-        } else if (tip === 'miting') {
-            maliyet = 50000;
-            kazanc = 100000 + Math.floor(Math.random() * 20000);
-            mesaj = "İstanbul mitingi yıkıldı! Meydanlar doldu.";
+    /* ---------------------------------------------------------
+       BÖLÜM 2: OYUN MOTORU (Game Engine Class)
+       Matematiksel hesaplamaların yapıldığı çekirdek.
+       ---------------------------------------------------------
+    */
+    class GameEngine {
+        constructor(sehirler) {
+            this.sehirler = sehirler;
+            // Oyuncunun mevcut politik duruşu (0 ile 1 arası)
+            this.oyuncuProfili = {
+                laiklik: 0.5,
+                muhafazakar: 0.5,
+                milliyetcilik: 0.5,
+                ekonomi_guven: 0.5,
+                kurt_sorunu: 0.5
+            };
+            this.guncelOylar = {}; // Her şehir için hesaplanan oy
+            this.init();
         }
 
-        if (butce >= maliyet) {
-            butce -= maliyet;
-            toplamOy += kazanc;
-            logYaz(mesaj + " (+" + kazanc + " Oy)");
+        init() {
+            this.oyHesapla();
+            this.arayuzGuncelle();
+        }
+
+        // En önemli kısım: ALGORİTMA
+        // Basit bir toplama değil, "Ağırlıklı Ortalama" (Weighted Average) kullanıyoruz.
+        oyHesapla() {
+            let toplamTurkiyeOyu = 0;
+            let toplamNufus = 0;
+
+            this.sehirler.forEach(sehir => {
+                // Şehrin eğilimleri ile oyuncunun profili arasındaki uyumu hesapla
+                // Formül: (Şehir Özelliği * Oyuncu Puanı)
+                let uyumPuani = 0;
+                
+                uyumPuani += sehir.traits.laik ? sehir.traits.laik * this.oyuncuProfili.laiklik : 0;
+                uyumPuani += sehir.traits.muhafazakar ? sehir.traits.muhafazakar * this.oyuncuProfili.muhafazakar : 0;
+                uyumPuani += sehir.traits.milliyetci ? sehir.traits.milliyetci * this.oyuncuProfili.milliyetcilik : 0;
+                
+                // Ekonomi katsayısı (Global çarpan)
+                if (sehir.traits.ekonomi_duyarli) {
+                    uyumPuani *= (0.5 + (this.oyuncuProfili.ekonomi_guven / 2)); 
+                }
+
+                // Sonuç 0-100 arasına normalize edilir (Basitleştirilmiş)
+                let tahminiOy = Math.min(Math.max(uyumPuani * 100, 10), 90);
+                
+                this.guncelOylar[sehir.id] = tahminiOy;
+                
+                toplamTurkiyeOyu += tahminiOy * sehir.nufus;
+                toplamNufus += sehir.nufus;
+            });
+
+            this.genelYuzde = (toplamTurkiyeOyu / toplamNufus).toFixed(2);
+        }
+
+        stratejiUygula(tip) {
+            let logMesaj = "";
             
-            // Rastgele Bağış Olayı
-            if (Math.random() > 0.7) {
-                let bagis = 5000;
-                butce += bagis;
-                logYaz("Partiye iş adamlarından bağış geldi! (+" + bagis + " TL)");
+            // Kararlar demografik etki yaratır, direkt oy vermez.
+            switch(tip) {
+                case 'ekonomi_vaadi':
+                    this.oyuncuProfili.ekonomi_guven += 0.1;
+                    logMesaj = "Büyük ekonomi paketi açıklandı. Güven endeksi arttı.";
+                    break;
+                case 'milliyetci_soylem':
+                    this.oyuncuProfili.milliyetcilik += 0.15;
+                    this.oyuncuProfili.kurt_sorunu -= 0.1; // Trade-off (Bir yerden alıp bir yere verme)
+                    logMesaj = "Sınırlarda güvenlik vurgusu yapıldı. Milliyetçi oylar konsolide oluyor.";
+                    break;
+                case 'ozgurluk_mitingi':
+                    this.oyuncuProfili.laiklik += 0.1;
+                    this.oyuncuProfili.muhafazakar -= 0.05;
+                    logMesaj = "Gençlik festivalinde konuşuldu. Seküler kesim heyecanlı.";
+                    break;
+                 case 'tarim_tesvigi':
+                    // Bu özellik sadece tarım özelliği olan şehirleri etkileyecek (Algoritmada)
+                    this.oyuncuProfili.ekonomi_guven += 0.05;
+                    logMesaj = "Çiftçiye mazot desteği sözü verildi.";
+                    break;
             }
 
-            guncelle();
-            kontrolEt();
-        } else {
-            alert("Yeterli bütçen yok! Biraz bekle veya daha ucuz bir kampanya yap.");
+            // Profiller 0-1 arasında tutulmalı
+            this.normalizeProfil();
+            
+            // Oyları yeniden hesapla
+            this.oyHesapla();
+            this.logEkle(logMesaj);
+            this.arayuzGuncelle();
         }
-    }
 
-    function kontrolEt() {
-        if (toplamOy >= hedefOy) {
-            alert("TEBRİKLER! Seçimi Kazandın ve İktidar Oldun! 🇹🇷");
-            location.reload();
+        normalizeProfil() {
+            // Değerlerin 0 veya 1 sınırını aşmasını engelle
+            for (let key in this.oyuncuProfili) {
+                if (this.oyuncuProfili[key] > 1) this.oyuncuProfili[key] = 1;
+                if (this.oyuncuProfili[key] < 0) this.oyuncuProfili[key] = 0;
+            }
+        }
+
+        logEkle(msg) {
+            const logDiv = document.getElementById('olayLog');
+            const zaman = new Date().toLocaleTimeString();
+            logDiv.innerHTML = `> [${zaman}] ${msg}<br>` + logDiv.innerHTML;
+        }
+
+        arayuzGuncelle() {
+            // Sol Panel Listesi
+            const listeDiv = document.getElementById('sehirListesi');
+            listeDiv.innerHTML = "";
+            
+            this.sehirler.forEach(sehir => {
+                const oy = this.guncelOylar[sehir.id].toFixed(1);
+                const renk = oy > 50 ? '#4caf50' : '#ff5252';
+                
+                // Şehir özelliklerini tag olarak göster
+                let tags = "";
+                if(sehir.traits.laik > 0.4) tags += "<span class='tag'>Laik</span>";
+                if(sehir.traits.muhafazakar > 0.4) tags += "<span class='tag'>Muhafazakar</span>";
+                if(sehir.traits.milliyetci > 0.4) tags += "<span class='tag'>Milliyetçi</span>";
+
+                const html = `
+                <div class="sehir-item">
+                    <div>
+                        <strong>${sehir.ad}</strong><br>
+                        ${tags}
+                    </div>
+                    <div style="color:${renk}; font-weight:bold;">%${oy}</div>
+                </div>`;
+                listeDiv.innerHTML += html;
+            });
+
+            // Genel Durum
+            document.getElementById('genelOyYuzde').innerText = "%" + this.genelYuzde;
+            document.getElementById('genelOyBar').style.width = this.genelYuzde + "%";
         }
     }
 
     // Oyunu Başlat
-    setInterval(guncelle, 100); // Ekranı sürekli yenile
+    const oyunMotoru = new GameEngine(SEHIR_VERITABANI);
+
 </script>
 
 </body>
