@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <title>Türkiye Seçim Simülasyonu 2026</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f4f4f4; text-align: center; padding: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: white; padding: 20px; border-radius: 10px; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        h1 { color: #d32f2f; }
+        .stats { display: flex; justify-content: space-around; margin: 20px 0; font-weight: bold; font-size: 1.2em; }
+        .bar-container { width: 100%; background-color: #ddd; border-radius: 15px; margin: 20px 0; height: 30px; overflow: hidden; position: relative;}
+        .bar { height: 100%; background-color: #d32f2f; width: 0%; transition: width 0.5s; }
+        .bar-text { position: absolute; width: 100%; top: 5px; color: black; font-weight: bold; z-index: 2; }
+        
+        .actions button {
+            display: block; width: 100%; padding: 15px; margin: 10px 0;
+            border: none; border-radius: 5px; cursor: pointer; font-size: 1.1em;
+            transition: 0.2s;
+        }
+        .btn-miting { background-color: #2196F3; color: white; }
+        .btn-tv { background-color: #FF9800; color: white; }
+        .btn-sosyal { background-color: #9C27B0; color: white; }
+        
+        button:hover { opacity: 0.9; transform: scale(1.02); }
+        button:disabled { background-color: #ccc; cursor: not-allowed; }
+        
+        .log { height: 150px; overflow-y: scroll; background: #333; color: #0f0; text-align: left; padding: 10px; font-family: monospace; border-radius: 5px; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>🇹🇷 SEÇİM 2026 SİMÜLASYONU</h1>
+    <p>Partini yönet, bütçeni kullan, iktidar ol!</p>
+
+    <div class="stats">
+        <div id="butce">Bütçe: 10,000 TL</div>
+        <div id="oy">Oy: 0</div>
+    </div>
+
+    <div class="bar-container">
+        <div class="bar-text" id="yuzdeText">%0.00</div>
+        <div class="bar" id="oyBar"></div>
+    </div>
+
+    <div class="actions">
+        <button class="btn-miting" onclick="eylemYap('esnaf')">🤝 Esnaf Ziyareti Yap (Maliyet: 0 TL / +50 Oy)</button>
+        <button class="btn-sosyal" onclick="eylemYap('sosyal')">📱 Sosyal Medya Kampanyası (Maliyet: 2.000 TL / +5.000 Oy)</button>
+        <button class="btn-tv" onclick="eylemYap('tv')">📺 TV Reklamı Ver (Maliyet: 10.000 TL / +25.000 Oy)</button>
+        <button class="btn-miting" style="background-color:#d32f2f" onclick="eylemYap('miting')">🎤 Büyük Şehir Mitingi (Maliyet: 50.000 TL / +100.000 Oy)</button>
+    </div>
+
+    <h3>Kampanya Günlüğü</h3>
+    <div class="log" id="logKutusu">
+        > Seçim kampanyası başladı...<br>
+    </div>
+</div>
+
+<script>
+    // Oyun Değişkenleri
+    let butce = 10000;
+    let toplamOy = 0;
+    const hedefOy = 1000000; // 1 Milyon oy alınca kazanır
+    
+    // Ekrana Yazdırma Fonksiyonu
+    function guncelle() {
+        document.getElementById('butce').innerText = "Bütçe: " + butce.toLocaleString() + " TL";
+        document.getElementById('oy').innerText = "Oy: " + toplamOy.toLocaleString();
+        
+        // Yüzde hesapla
+        let yuzde = (toplamOy / hedefOy) * 50; // Maksimum %50+1 simülasyonu
+        if(yuzde > 100) yuzde = 100; // Taşmasın
+        
+        document.getElementById('oyBar').style.width = yuzde + "%";
+        document.getElementById('yuzdeText').innerText = "%" + yuzde.toFixed(2) + " (Hedef: 1 Milyon Oy)";
+
+        // Bağış Geliri (Otomatik para artışı)
+        setTimeout(() => {
+            butce += 5; 
+            document.getElementById('butce').innerText = "Bütçe: " + butce.toLocaleString() + " TL";
+        }, 1000);
+    }
+
+    function logYaz(mesaj) {
+        const logKutusu = document.getElementById('logKutusu');
+        logKutusu.innerHTML = "> " + mesaj + "<br>" + logKutusu.innerHTML;
+    }
+
+    function eylemYap(tip) {
+        let maliyet = 0;
+        let kazanc = 0;
+        let mesaj = "";
+
+        if (tip === 'esnaf') {
+            maliyet = 0;
+            kazanc = 50 + Math.floor(Math.random() * 20);
+            mesaj = "Esnaf ziyareti yapıldı. Halk seni sevdi.";
+        } else if (tip === 'sosyal') {
+            maliyet = 2000;
+            kazanc = 5000 + Math.floor(Math.random() * 1000);
+            mesaj = "Twitter'da TT oldun! Gençlerden oy yağıyor.";
+        } else if (tip === 'tv') {
+            maliyet = 10000;
+            kazanc = 25000 + Math.floor(Math.random() * 5000);
+            mesaj = "Ana haber bültenine çıktın. Tanınırlık arttı.";
+        } else if (tip === 'miting') {
+            maliyet = 50000;
+            kazanc = 100000 + Math.floor(Math.random() * 20000);
+            mesaj = "İstanbul mitingi yıkıldı! Meydanlar doldu.";
+        }
+
+        if (butce >= maliyet) {
+            butce -= maliyet;
+            toplamOy += kazanc;
+            logYaz(mesaj + " (+" + kazanc + " Oy)");
+            
+            // Rastgele Bağış Olayı
+            if (Math.random() > 0.7) {
+                let bagis = 5000;
+                butce += bagis;
+                logYaz("Partiye iş adamlarından bağış geldi! (+" + bagis + " TL)");
+            }
+
+            guncelle();
+            kontrolEt();
+        } else {
+            alert("Yeterli bütçen yok! Biraz bekle veya daha ucuz bir kampanya yap.");
+        }
+    }
+
+    function kontrolEt() {
+        if (toplamOy >= hedefOy) {
+            alert("TEBRİKLER! Seçimi Kazandın ve İktidar Oldun! 🇹🇷");
+            location.reload();
+        }
+    }
+
+    // Oyunu Başlat
+    setInterval(guncelle, 100); // Ekranı sürekli yenile
+</script>
+
+</body>
+</html>
